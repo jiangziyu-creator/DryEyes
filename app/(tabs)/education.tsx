@@ -1,139 +1,56 @@
-﻿import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import Screen from "@/components/layout/Screen";
-import Header from "@/components/layout/Header";
-import EducationCard from "@/components/cards/EducationCard";
-import EmptyState from "@/components/layout/EmptyState";
-import { theme } from "@/constants/theme";
-import { getEducation, getCompletedEducationIds } from "@/services/educationService";
+﻿import { router } from "expo-router";
+import React from "react";
+import { StyleSheet, Text } from "react-native";
+import EducationCard from "../../components/cards/EducationCard";
+import AppHeader from "../../components/layout/AppHeader";
+import AppHero from "../../components/layout/AppHero";
+import Screen from "../../components/layout/Screen";
+import { theme } from "../../constants/theme";
 
-export default function EducationScreen() {
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const lessons = getEducation();
-  const completedCount = completedIds.length;
-
-  useEffect(() => {
-    async function loadCompleted() {
-      try {
-        setLoading(true);
-        setCompletedIds(await getCompletedEducationIds());
-      } catch (error: any) {
-        Alert.alert("Could not load education progress", error.message || "Try again.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadCompleted();
-  }, []);
-
-  if (loading) {
-    return (
-      <Screen scroll={false}>
-        <View style={styles.center}>
-          <ActivityIndicator color={theme.colors.primary} />
-          <Text style={styles.loadingText}>Loading education...</Text>
-        </View>
-      </Screen>
-    );
-  }
-
+export default function EducationTab() {
   return (
     <Screen>
-      <Header
-        eyebrow="Learn"
-        title="Dry eye education"
-        subtitle="Read short lessons and build comfort with your routine."
+      <AppHeader title="Learn" subtitle="Dry eye education" />
+
+      <AppHero
+        eyebrow="Knowledge base"
+        title="Understand your care routine"
+        body="Short lessons about dry eye habits, treatment tracking, and what to ask your eye doctor."
+        icon="book-outline"
       />
 
-      <View style={styles.summaryCard}>
-        <View>
-          <Text style={styles.summaryLabel}>Completed</Text>
-          <Text style={styles.summaryNumber}>
-            {completedCount} / {lessons.length}
-          </Text>
-        </View>
+      <Text style={styles.section}>Essential Care</Text>
 
-        <View style={styles.summaryAction}>
-          <Text style={styles.summaryActionText} onPress={() => router.push("/(tabs)/progress")}>View progress</Text>
-        </View>
-      </View>
+      <EducationCard
+        title="How artificial tears fit into a routine"
+        description="Learn why people often use drops several times per day."
+        category="Drops"
+        readTime="2 min read"
+        onPress={() => router.push("/education/drops" as never)}
+      />
 
-      <FlatList
-        data={lessons}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => {
-          const completed = completedIds.includes(item.id);
+      <EducationCard
+        title="Warm compress basics"
+        description="A quick overview of why warm compresses are commonly used."
+        category="Comfort"
+        readTime="3 min read"
+        onPress={() => router.push("/education/warm-compress" as never)}
+      />
 
-          return (
-            <View style={styles.lessonRow}>
-              <EducationCard
-                title={item.title}
-                minutes={item.minutes}
-                onPress={() => router.push(`/education/${item.id}`)}
-              />
-              {completed && (
-                <View style={styles.completedBadge}>
-                  <Ionicons name="checkmark" size={14} color="#fff" />
-                </View>
-              )}
-            </View>
-          );
-        }}
-        ItemSeparatorComponent={() => <View style={styles.divider} />}
-        ListEmptyComponent={
-          <EmptyState
-            icon="book-outline"
-            title="No lessons available"
-            subtitle="Try again later for dry eye care tips."
-          />
-        }
-        contentContainerStyle={styles.list}
+      <EducationCard
+        title="When to call an eye doctor"
+        description="Signs that your symptoms should be discussed with a professional."
+        category="Safety"
+        readTime="2 min read"
+        onPress={() => router.push("/legal/disclaimer" as never)}
       />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 10 },
-  loadingText: { color: theme.colors.textSoft, fontWeight: "700" },
-  summaryCard: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    ...theme.shadow,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  summaryLabel: { color: theme.colors.textSoft, fontSize: 13, fontWeight: "800" },
-  summaryNumber: { color: theme.colors.primary, fontSize: 34, fontWeight: "900" },
-  summaryAction: {
-    backgroundColor: theme.colors.primarySoft,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.radius.md,
-  },
-  summaryActionText: { color: theme.colors.primaryDark, fontWeight: "900" },
-  list: { gap: theme.spacing.md },
-  lessonRow: { position: "relative" },
-  divider: { height: 1, backgroundColor: theme.colors.border },
-  completedBadge: {
-    position: "absolute",
-    top: 16,
-    right: 16,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: theme.colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
+  section: {
+    ...theme.typography.subheading,
+    marginBottom: 12,
   },
 });

@@ -1,40 +1,34 @@
 import React from "react";
-import { StyleSheet, ViewStyle, View, Pressable, PressableProps } from "react-native";
-import { theme } from "@/constants/theme";
+import { StyleSheet, View, ViewProps } from "react-native";
+import { theme } from "../../constants/theme";
 
-type Props = {
-  children: React.ReactNode;
-  style?: ViewStyle;
-  onPress?: PressableProps["onPress"];
+type Props = ViewProps & {
+  soft?: boolean;
 };
 
-export default function Card({ children, style, onPress }: Props) {
-  if (onPress) {
-    return (
-      <Pressable
-        onPress={onPress}
-        android_ripple={{ color: 'rgba(0,0,0,0.03)' }}
-        style={({ pressed }) => [styles.card, style, pressed && styles.pressed]}
-      >
-        <View>{children}</View>
-      </Pressable>
-    );
-  }
-
-  return <View style={[styles.card, style]}>{children}</View>;
+export default function Card({ style, children, soft = false, ...props }: Props) {
+  return (
+    <View style={[styles.card, soft && styles.soft, style]} {...props}>
+      {children}
+    </View>
+  );
 }
+
+export { Card };
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
-    borderRadius: Math.max(16, theme.radius.lg - 4),
-    padding: theme.spacing.md,
+    borderRadius: theme.radius.xl,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    ...theme.shadow,
+    padding: 16,
+    marginBottom: 12,
+    ...theme.shadow.card,
   },
-  pressed: {
-    opacity: 0.95,
-    transform: [{ scale: 0.998 }],
+  soft: {
+    backgroundColor: theme.colors.surfaceSoft,
+    shadowOpacity: 0,
+    elevation: 0,
   },
 });

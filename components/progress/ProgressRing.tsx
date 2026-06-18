@@ -1,43 +1,56 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { colors } from "@/constants/colors";
+import { theme } from "../../constants/theme";
 
-type Props = {
-  progress: number;
+type ProgressRingProps = {
+  percent?: number;
+  value?: number;
   size?: number;
-  strokeWidth?: number;
+  label?: string;
 };
 
-export default function ProgressRing({ progress, size = 90, strokeWidth = 8 }: Props) {
-  const safeProgress = Math.max(0, Math.min(100, progress));
+export function ProgressRing({
+  percent,
+  value,
+  size = 112,
+  label = "Today",
+}: ProgressRingProps) {
+  const finalValue = Math.max(0, Math.min(100, percent ?? value ?? 0));
 
   return (
     <View
       style={[
-        styles.outer,
+        styles.ring,
         {
           width: size,
           height: size,
           borderRadius: size / 2,
-          borderWidth: strokeWidth,
+          borderWidth: Math.max(8, size * 0.08),
         },
       ]}
     >
-      <Text style={styles.percent}>{safeProgress}%</Text>
+      <Text style={styles.percent}>{Math.round(finalValue)}%</Text>
+      <Text style={styles.label}>{label}</Text>
     </View>
   );
 }
 
+export default ProgressRing;
+
 const styles = StyleSheet.create({
-  outer: {
-    borderColor: colors.primary,
-    backgroundColor: colors.white,
+  ring: {
+    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.surfaceBlue,
     alignItems: "center",
     justifyContent: "center",
   },
   percent: {
-    color: colors.primary,
+    color: theme.colors.primary,
+    fontSize: 24,
     fontWeight: "900",
-    fontSize: 18,
+  },
+  label: {
+    ...theme.typography.small,
+    fontSize: 11,
   },
 });

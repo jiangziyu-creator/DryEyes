@@ -5,32 +5,34 @@ import {
   ScrollView,
   StyleSheet,
   View,
-  ViewStyle,
+  ViewProps,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { theme } from "@/constants/theme";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { theme } from "../../constants/theme";
 
-type Props = {
+type ScreenProps = ViewProps & {
   children: React.ReactNode;
   scroll?: boolean;
-  style?: ViewStyle;
-  contentStyle?: ViewStyle;
+  padded?: boolean;
 };
 
 export default function Screen({
   children,
   scroll = true,
+  padded = true,
   style,
-  contentStyle,
-}: Props) {
+  ...props
+}: ScreenProps) {
+  const insets = useSafeAreaInsets();
+
   const content = (
-    <View style={[styles.content, contentStyle]}>
+    <View style={[padded && styles.padded, style]} {...props}>
       {children}
     </View>
   );
 
   return (
-    <SafeAreaView style={[styles.safe, style]}>
+    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -38,17 +40,25 @@ export default function Screen({
         {scroll ? (
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: 92 + insets.bottom },
+            ]}
           >
             {content}
           </ScrollView>
         ) : (
-          content
+          <View style={[styles.flex, { paddingBottom: insets.bottom }]}>
+            {content}
+          </View>
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
+
+export { Screen };
 
 const styles = StyleSheet.create({
   safe: {
@@ -61,11 +71,8 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
   },
-  content: {
-    flex: 1,
-    paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.sm,
-    paddingBottom: theme.spacing.xl,
-    gap: theme.spacing.sm,
+  padded: {
+    paddingHorizontal: 16,
+    paddingTop: 6,
   },
 });

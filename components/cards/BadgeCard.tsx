@@ -1,27 +1,67 @@
-import React from 'react';
-import { Text, View, StyleSheet } from 'react-native';
-import Card from './Card';
-import { theme } from '@/constants/theme';
+import { Ionicons } from "@expo/vector-icons";
+import React from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { theme } from "../../constants/theme";
+import Card from "./Card";
 
-export function BadgeCard({ title, description }: { title: string; description: string }) {
-	return (
-		<Card>
-			<View style={styles.row}>
-				<Text style={styles.emoji}>🏅</Text>
-				<View style={{ flex: 1 }}>
-					<Text style={styles.title}>{title}</Text>
-					<Text style={styles.desc}>{description}</Text>
-				</View>
-			</View>
-		</Card>
-	);
+type Props = {
+  title: string;
+  description?: string;
+  unlocked?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
+};
+
+export default function BadgeCard({
+  title,
+  description,
+  unlocked = false,
+  icon = "ribbon-outline",
+}: Props) {
+  return (
+    <Card style={[styles.card, !unlocked && styles.locked]}>
+      <View style={[styles.iconWrap, unlocked && styles.unlocked]}>
+        <Ionicons
+          name={unlocked ? icon : "lock-closed-outline"}
+          size={22}
+          color={unlocked ? theme.colors.primary : theme.colors.muted}
+        />
+      </View>
+      <Text style={styles.title}>{title}</Text>
+      {!!description && <Text style={styles.description}>{description}</Text>}
+    </Card>
+  );
 }
 
-const styles = StyleSheet.create({
-	row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-	emoji: { fontSize: 28 },
-	title: { fontSize: 16, fontWeight: '900', color: theme.colors.text },
-	desc: { color: theme.colors.muted, marginTop: 4 },
-});
+export { BadgeCard };
 
-export default BadgeCard;
+const styles = StyleSheet.create({
+  card: {
+    alignItems: "center",
+    minHeight: 136,
+    justifyContent: "center",
+  },
+  locked: {
+    opacity: 0.58,
+  },
+  iconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 17,
+    backgroundColor: theme.colors.surfaceSoft,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 10,
+  },
+  unlocked: {
+    backgroundColor: theme.colors.surfaceBlue,
+  },
+  title: {
+    ...theme.typography.label,
+    textAlign: "center",
+  },
+  description: {
+    ...theme.typography.small,
+    textAlign: "center",
+    marginTop: 4,
+  },
+});

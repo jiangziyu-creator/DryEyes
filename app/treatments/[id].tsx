@@ -1,314 +1,102 @@
-import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import Screen from "@/components/layout/Screen";
-import Header from "@/components/layout/Header";
-import PrimaryButton from "@/components/buttons/PrimaryButton";
-import SecondaryButton from "@/components/buttons/SecondaryButton";
-import { theme } from "@/constants/theme";
-import { supabase } from "@/lib/supabase";
-import {
-  deleteTreatment,
-  fetchTreatmentById,
-} from "@/services/treatmentService";
-import type { Treatment } from "@/types/treatment";
-import { fetchLogs, logTreatment } from "@/services/logService";
-import { successImpact } from "@/lib/haptics";
-import {
-  calculateBestStreak,
-  calculateCompliancePercent,
-  calculateCurrentStreak,
-} from "@/utils/treatmentStats";
+import { router, useLocalSearchParams } from "expo-router";
+import React from "react";
+import { StyleSheet, Text, View } from "react-native";
+import PrimaryButton from "../../components/buttons/PrimaryButton";
+import SecondaryButton from "../../components/buttons/SecondaryButton";
+import Card from "../../components/cards/Card";
+import AppHeader from "../../components/layout/AppHeader";
+import Screen from "../../components/layout/Screen";
+import ComplianceBar from "../../components/progress/ComplianceBar";
+import ProgressRing from "../../components/progress/ProgressRing";
+import { theme } from "../../constants/theme";
 
-type LogItem = {
-  id?: string;
-  treatment_id: string;
-  log_date?: string | null;
-  logged_at?: string | null;
-};
-
-export default function TreatmentDetailScreen() {
+export default function TreatmentDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [userId, setUserId] = useState<string | null>(null);
-  const [treatment, setTreatment] = useState<Treatment | null>(null);
-  const [logs, setLogs] = useState<LogItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [logging, setLogging] = useState(false);
-
-  async function loadTreatment() {
-    const { data } = await supabase.auth.getUser();
-
-    if (!data.user) {
-      router.replace("/auth/login");
-      return;
-    }
-
-    if (!id) return;
-
-    setUserId(data.user.id);
-
-    try {
-      const result = await fetchTreatmentById(data.user.id, id);
-      const logResult = await fetchLogs(data.user.id, 90);
-
-      setTreatment(result);
-      setLogs(logResult as LogItem[]);
-    } catch (error: any) {
-      Alert.alert("Could not load treatment", error.message || "Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    loadTreatment();
-  }, [id]);
-
-  useFocusEffect(
-    useCallback(() => {
-      loadTreatment();
-    }, [id])
-  );
-
-  async function handleLogNow() {
-    if (!userId || !treatment) return;
-
-    setLogging(true);
-
-    try {
-      await logTreatment(userId, treatment.id);
-      successImpact();
-      Alert.alert("Logged ✓", `${treatment.name} was logged for today.`);
-      await loadTreatment();
-    } catch (error: any) {
-      Alert.alert("Already logged", "This treatment is already logged for today.");
-    } finally {
-      setLogging(false);
-    }
-  }
-
-  async function handleDelete() {
-    if (!userId || !treatment) return;
-
-    Alert.alert(
-      "Delete treatment?",
-      "This removes the treatment from your active plan. Past logs stay in your history.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await deleteTreatment(userId, treatment.id);
-              Alert.alert("Deleted", "Treatment removed.");
-              router.replace("/(tabs)/treatments");
-            } catch (error: any) {
-              Alert.alert("Could not delete", error.message || "Please try again.");
-            }
-          },
-        },
-      ]
-    );
-  }
-
-  if (loading) {
-    return (
-      <Screen>
-        <Header title="Treatment" subtitle="Loading treatment..." />
-      </Screen>
-    );
-  }
-
-  if (!treatment) {
-    return (
-      <Screen>
-        <Header title="Treatment not found" subtitle="This treatment could not be loaded." />
-        <SecondaryButton title="Go back" onPress={() => router.back()} />
-      </Screen>
-    );
-  }
-
-  const currentStreak = calculateCurrentStreak(treatment, logs);
-  const bestStreak = calculateBestStreak(treatment, logs, 90);
-  const compliance30 = calculateCompliancePercent(treatment, logs, 30);
 
   return (
     <Screen>
-      <Header
-        eyebrow="Treatment"
-        title={treatment.name}
-        subtitle="View, log, edit, history, or remove this treatment."
-      />
+      <AppHeader title="Treatment Details" subtitle="Routine overview" back />
 
-      <View style={styles.hero}>
-        <View style={styles.iconCircle}>
-          <Ionicons name="medical-outline" size={30} color="#ffffff" />
-        </View>
-        <Text style={styles.heroTitle}>{treatment.name}</Text>
-        <Text style={styles.heroText}>
-          {treatment.type || "Treatment"} • {treatment.frequency || "No schedule"}
+      <Card style={styles.hero}>
+        <ProgressRing percent={85} label="Complete" />
+        <Text style={styles.name}>Artificial Tears</Text>
+        <Text style={styles.meta}>Drops • 4x daily</Text>
+        <Text style={styles.note}>
+          Track your treatment routine. Eye Dry does not recommend or prescribe treatments.
         </Text>
-      </View>
+      </Card>
 
-      <View style={styles.statsRow}>
-        <StatCard label="Current" value={`${currentStreak}`} sub="day streak" />
-        <StatCard label="Best" value={`${bestStreak}`} sub="day streak" />
-      </View>
+      <Card style={styles.card}>
+        <Text style={styles.sectionTitle}>Daily schedule</Text>
+        {["Morning", "Afternoon", "Evening", "Bedtime"].map((time, index) => (
+          <View key={time} style={styles.scheduleRow}>
+            <Text style={styles.scheduleText}>{time}</Text>
+            <Text style={styles.scheduleStatus}>{index < 2 ? "Logged" : "Pending"}</Text>
+          </View>
+        ))}
+      </Card>
 
-      <View style={styles.card}>
-        <DetailRow label="30 Day Compliance" value={compliance30 === null ? "As needed" : `${compliance30}%`} />
-        <DetailRow label="Type" value={treatment.type || "Not set"} />
-        <DetailRow label="Frequency" value={treatment.frequency || "Not set"} />
-        <DetailRow
-          label="Reminder times"
-          value={
-            treatment.custom_times && treatment.custom_times.length > 0
-              ? treatment.custom_times.join(", ")
-              : "No reminder times"
-          }
-        />
-        <DetailRow label="Notes" value={treatment.notes || "No notes"} />
-      </View>
+      <Card style={styles.card}>
+        <Text style={styles.sectionTitle}>Recent compliance</Text>
+        <ComplianceBar percent={72} label="Last 7 days" />
+      </Card>
 
-      <PrimaryButton
-        title={logging ? "Logging..." : "Log Treatment Now"}
-        onPress={handleLogNow}
-        disabled={logging}
-      />
-
-      <View style={{ height: 12 }} />
-
-      <SecondaryButton
-        title="View Treatment History"
-        onPress={() => router.push(`/treatments/history/${treatment.id}` as any)}
-      />
-
-      <View style={{ height: 12 }} />
-
+      <PrimaryButton title="Log Treatment" icon="water" onPress={() => router.back()} />
       <SecondaryButton
         title="Edit Treatment"
-        onPress={() => router.push(`/treatments/edit/${treatment.id}` as any)}
+        icon="create-outline"
+        onPress={() => router.push(`/treatments/edit/${id ?? "sample"}`)}
+        style={styles.secondary}
       />
-
-      <View style={{ height: 12 }} />
-
-      <SecondaryButton title="Delete Treatment" onPress={handleDelete} />
     </Screen>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  sub,
-}: {
-  label: string;
-  value: string;
-  sub: string;
-}) {
-  return (
-    <View style={styles.statCard}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statSub}>{sub}</Text>
-    </View>
-  );
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   hero: {
-    backgroundColor: theme.colors.primary,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.lg,
-  },
-  iconCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: "rgba(255,255,255,0.18)",
     alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16,
+    marginBottom: 14,
   },
-  heroTitle: {
-    color: "#ffffff",
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: "900",
+  name: {
+    ...theme.typography.heading,
+    marginTop: 14,
+    textAlign: "center",
   },
-  heroText: {
-    color: "#eaf4ff",
-    fontSize: 16,
-    lineHeight: 24,
-    marginTop: 6,
-    fontWeight: "700",
-  },
-  statsRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: theme.spacing.md,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    ...theme.shadow,
-  },
-  statLabel: {
-    color: theme.colors.textSoft,
-    fontSize: 13,
-    fontWeight: "900",
-    marginBottom: 8,
-  },
-  statValue: {
+  meta: {
+    ...theme.typography.small,
     color: theme.colors.primary,
-    fontSize: 34,
-    fontWeight: "900",
+    fontWeight: "800",
+    marginTop: 3,
   },
-  statSub: {
-    color: theme.colors.textSoft,
-    fontSize: 13,
-    fontWeight: "700",
+  note: {
+    ...theme.typography.small,
+    textAlign: "center",
+    marginTop: 10,
   },
   card: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    marginBottom: theme.spacing.lg,
-    ...theme.shadow,
+    marginBottom: 14,
   },
-  row: {
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+  sectionTitle: {
+    ...theme.typography.subheading,
+    marginBottom: 12,
   },
-  rowLabel: {
-    color: theme.colors.muted,
-    fontSize: 13,
-    fontWeight: "900",
-    marginBottom: 4,
+  scheduleRow: {
+    backgroundColor: theme.colors.surfaceSoft,
+    borderRadius: theme.radius.lg,
+    padding: 13,
+    marginBottom: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
-  rowValue: {
+  scheduleText: {
+    fontWeight: "800",
     color: theme.colors.text,
-    fontSize: 16,
-    lineHeight: 23,
-    fontWeight: "700",
+  },
+  scheduleStatus: {
+    fontWeight: "900",
+    color: theme.colors.primary,
+  },
+  secondary: {
+    marginTop: 10,
   },
 });

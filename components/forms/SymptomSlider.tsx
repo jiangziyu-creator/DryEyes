@@ -1,70 +1,94 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
-import Slider from "@react-native-community/slider";
-import { colors } from "@/constants/colors";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { theme } from "../../constants/theme";
 
-type Props = {
+type SymptomSliderProps = {
   label: string;
   value: number;
   onChange: (value: number) => void;
+  minLabel?: string;
+  maxLabel?: string;
 };
 
-export default function SymptomSlider({ label, value, onChange }: Props) {
+export function SymptomSlider({
+  label,
+  value,
+  onChange,
+  minLabel = "Low",
+  maxLabel = "High",
+}: SymptomSliderProps) {
   return (
-    <View style={styles.card}>
-      <View style={styles.row}>
+    <View style={styles.wrap}>
+      <View style={styles.top}>
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.value}>{value}/10</Text>
       </View>
 
-      <Slider
-        minimumValue={0}
-        maximumValue={10}
-        step={1}
-        value={value}
-        onValueChange={onChange}
-        minimumTrackTintColor={colors.primary}
-        maximumTrackTintColor={colors.border}
-        thumbTintColor={colors.primary}
-      />
+      <View style={styles.dots}>
+        {Array.from({ length: 10 }).map((_, index) => {
+          const dotValue = index + 1;
+          const active = dotValue <= value;
+          return (
+            <Pressable
+              key={dotValue}
+              onPress={() => onChange(dotValue)}
+              style={[styles.dot, active && styles.dotActive]}
+            />
+          );
+        })}
+      </View>
 
-      <View style={styles.scale}>
-        <Text style={styles.scaleText}>None</Text>
-        <Text style={styles.scaleText}>Severe</Text>
+      <View style={styles.bottom}>
+        <Text style={styles.helper}>{minLabel}</Text>
+        <Text style={styles.helper}>{maxLabel}</Text>
       </View>
     </View>
   );
 }
 
+export default SymptomSlider;
+
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: 18,
-    padding: 16,
+  wrap: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: theme.colors.border,
+    padding: 16,
+    marginBottom: 12,
   },
-  row: {
+  top: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    marginBottom: 14,
   },
   label: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.text,
+    ...theme.typography.label,
   },
   value: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: colors.primary,
+    color: theme.colors.primary,
+    fontWeight: "900",
   },
-  scale: {
+  dots: {
+    flexDirection: "row",
+    gap: 7,
+  },
+  dot: {
+    flex: 1,
+    height: 12,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surfaceSoft,
+  },
+  dotActive: {
+    backgroundColor: theme.colors.primary,
+  },
+  bottom: {
     flexDirection: "row",
     justifyContent: "space-between",
+    marginTop: 8,
   },
-  scaleText: {
-    fontSize: 12,
-    color: colors.muted,
+  helper: {
+    ...theme.typography.small,
+    fontSize: 11,
   },
 });

@@ -1,52 +1,64 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { colors } from "@/constants/colors";
+import { theme } from "../../constants/theme";
 
-type AppHeroProps = {
-  title?: string;
-  subtitle?: string;
+type Props = {
   eyebrow?: string;
+  title: string;
+  body?: string;
+  icon?: keyof typeof Ionicons.glyphMap;
 };
 
 export default function AppHero({
-  title = "EyeDry",
-  subtitle = "Track your dry eye care, symptoms, and progress.",
-  eyebrow = "Daily care",
-}: AppHeroProps) {
+  eyebrow = "Eye Dry",
+  title,
+  body,
+  icon = "water",
+}: Props) {
   return (
     <View style={styles.hero}>
-      <Text style={styles.eyebrow}>{eyebrow}</Text>
+      <View style={styles.iconWrap}>
+        <Ionicons name={icon} size={26} color={theme.colors.primary} />
+      </View>
+
+      <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>
       <Text style={styles.title}>{title}</Text>
-      <Text style={styles.subtitle}>{subtitle}</Text>
+      {!!body && <Text style={styles.body}>{body}</Text>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   hero: {
-    backgroundColor: colors.card,
-    borderRadius: 24,
-    padding: 22,
+    backgroundColor: theme.colors.surfaceBlue,
+    borderRadius: theme.radius.xl,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: theme.colors.border,
+    padding: 20,
+    marginBottom: 16,
+  },
+  iconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    backgroundColor: theme.colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
   },
   eyebrow: {
-    color: colors.primary,
-    fontSize: 13,
-    fontWeight: "900",
-    textTransform: "uppercase",
-    letterSpacing: 0.7,
-    marginBottom: 8,
+    ...theme.typography.tiny,
+    color: theme.colors.primary,
   },
   title: {
-    color: colors.text,
-    fontSize: 30,
-    fontWeight: "900",
-    marginBottom: 8,
+    ...theme.typography.heading,
+    marginTop: 5,
   },
-  subtitle: {
-    color: colors.textSoft,
-    fontSize: 15,
-    lineHeight: 22,
+  body: {
+    ...theme.typography.small,
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: 7,
   },
 });

@@ -1,32 +1,26 @@
-import { Text, StyleSheet } from "react-native";
-import Screen from "@/components/layout/Screen";
-import Header from "@/components/layout/Header";
-import { theme } from "@/constants/theme";
-import { MEDICAL_DISCLAIMER } from "@/constants/legal";
+import React from "react";
+import { StyleSheet, Text } from "react-native";
+import Card from "../../components/cards/Card";
+import AppHeader from "../../components/layout/AppHeader";
+import Screen from "../../components/layout/Screen";
+import { theme } from "../../constants/theme";
 
 export default function DisclaimerScreen() {
   return (
     <Screen>
-      <Header title="Medical Disclaimer" subtitle="EyeDry is not medical care." />
+      <AppHeader title="Medical Disclaimer" subtitle="Important safety information" back />
 
-      <Text style={styles.body}>{MEDICAL_DISCLAIMER}</Text>
-
-      <Text style={styles.body}>
-        Do not ignore professional medical advice because of anything you read or track in EyeDry.
-      </Text>
-
-      <Text style={styles.body}>
-        If your symptoms worsen, change suddenly, or include pain, vision loss, discharge, injury, or severe redness, contact a medical professional.
-      </Text>
+      <Card>
+        <Text style={styles.title}>Eye Dry is not medical care.</Text>
+        <Text style={styles.body}>
+          Eye Dry is for education and tracking only. It does not provide medical advice, diagnosis, or treatment. Always talk to your eye doctor or optometrist about symptoms, treatments, medications, or changes to your care routine.
+        </Text>
+      </Card>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: {
-    color: theme.colors.text,
-    fontSize: 16,
-    lineHeight: 25,
-    marginBottom: 18,
-  },
+  title: { ...theme.typography.subheading, marginBottom: 8 },
+  body: { ...theme.typography.body },
 });

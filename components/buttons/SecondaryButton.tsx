@@ -1,44 +1,64 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, ViewStyle } from "react-native";
-import { colors } from "@/constants/colors";
+import { Pressable, StyleSheet, Text, ViewStyle } from "react-native";
+import { theme } from "../../constants/theme";
 
-type Props = {
+type SecondaryButtonProps = {
   title: string;
   onPress: () => void;
   disabled?: boolean;
-  style?: ViewStyle;
+  icon?: keyof typeof Ionicons.glyphMap;
+  style?: ViewStyle | ViewStyle[];
 };
 
-export default function SecondaryButton({ title, onPress, disabled, style }: Props) {
+export default function SecondaryButton({
+  title,
+  onPress,
+  disabled = false,
+  icon,
+  style,
+}: SecondaryButtonProps) {
   return (
-    <TouchableOpacity
-      style={[styles.button, disabled && styles.disabled, style]}
+    <Pressable
       onPress={onPress}
       disabled={disabled}
-      activeOpacity={0.85}
+      style={({ pressed }) => [
+        styles.button,
+        pressed && !disabled && styles.pressed,
+        disabled && styles.disabled,
+        style,
+      ]}
     >
+      {!!icon && <Ionicons name={icon} size={17} color={theme.colors.primary} />}
       <Text style={styles.text}>{title}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
+export { SecondaryButton };
+
 const styles = StyleSheet.create({
   button: {
-    minHeight: 50,
-    borderRadius: 14,
-    backgroundColor: colors.white,
+    minHeight: 48,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: theme.colors.border,
     alignItems: "center",
     justifyContent: "center",
+    flexDirection: "row",
+    gap: 8,
     paddingHorizontal: 18,
   },
+  pressed: {
+    opacity: 0.82,
+  },
   disabled: {
-    opacity: 0.5,
+    opacity: 0.45,
   },
   text: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: "800",
+    color: theme.colors.primary,
+    fontSize: 14,
+    fontWeight: "900",
   },
 });

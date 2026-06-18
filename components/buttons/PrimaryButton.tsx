@@ -1,57 +1,80 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import {
   ActivityIndicator,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   ViewStyle,
 } from "react-native";
-import { colors } from "@/constants/colors";
-import { theme } from "@/constants/theme";
+import { theme } from "../../constants/theme";
 
-type Props = {
+type PrimaryButtonProps = {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
-  style?: ViewStyle;
+  icon?: keyof typeof Ionicons.glyphMap;
+  style?: ViewStyle | ViewStyle[];
 };
 
 export default function PrimaryButton({
   title,
   onPress,
-  disabled,
-  loading,
+  disabled = false,
+  loading = false,
+  icon,
   style,
-}: Props) {
+}: PrimaryButtonProps) {
+  const inactive = disabled || loading;
+
   return (
-    <TouchableOpacity
-      style={[styles.button, disabled && styles.disabled, style]}
+    <Pressable
       onPress={onPress}
-      disabled={disabled || loading}
-      activeOpacity={0.85}
+      disabled={inactive}
+      style={({ pressed }) => [
+        styles.button,
+        pressed && !inactive && styles.pressed,
+        inactive && styles.disabled,
+        style,
+      ]}
     >
-      {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.text}>{title}</Text>}
-    </TouchableOpacity>
+      {loading ? (
+        <ActivityIndicator color={theme.colors.white} />
+      ) : (
+        <>
+          {!!icon && <Ionicons name={icon} size={18} color={theme.colors.white} />}
+          <Text style={styles.text}>{title}</Text>
+        </>
+      )}
+    </Pressable>
   );
 }
 
+export { PrimaryButton };
+
 const styles = StyleSheet.create({
   button: {
-    minHeight: 56,
-    borderRadius: theme.radius.xl,
-    backgroundColor: colors.primary,
+    minHeight: 50,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.primary,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 20,
-    ...theme.shadow,
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: 18,
+    ...theme.shadow.card,
+  },
+  pressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.99 }],
   },
   disabled: {
-    opacity: 0.5,
+    opacity: 0.45,
   },
   text: {
-    color: "#fff",
-    fontSize: 16,
+    color: theme.colors.white,
+    fontSize: 15,
     fontWeight: "900",
   },
 });

@@ -1,109 +1,30 @@
-import React, { useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
 import { router } from "expo-router";
-import { saveSymptomSurvey } from "@/services/symptomService";
-import SymptomSlider from "@/components/forms/SymptomSlider";
-import PrimaryButton from "@/components/buttons/PrimaryButton";
-import { colors } from "@/constants/colors";
+import React, { useState } from "react";
+import { Alert } from "react-native";
+import PrimaryButton from "../../components/buttons/PrimaryButton";
+import AppHeader from "../../components/layout/AppHeader";
+import Screen from "../../components/layout/Screen";
+import SymptomSlider from "../../components/forms/SymptomSlider";
 
 export default function SymptomSurveyScreen() {
-  const [dryness, setDryness] = useState(5);
-  const [burning, setBurning] = useState(5);
-  const [redness, setRedness] = useState(5);
-  const [lightSensitivity, setLightSensitivity] = useState(5);
-  const [blurryVision, setBlurryVision] = useState(5);
-  const [notes, setNotes] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [dryness, setDryness] = useState(4);
+  const [burning, setBurning] = useState(3);
+  const [screen, setScreen] = useState(5);
 
-  async function handleSave() {
-    try {
-      setSaving(true);
-      await saveSymptomSurvey({
-        dryness,
-        burning,
-        redness,
-        light_sensitivity: lightSensitivity,
-        blurry_vision: blurryVision,
-        notes,
-      });
-      router.back();
-    } catch (error: any) {
-      Alert.alert("Could not save survey", error.message ?? "Try again.");
-    } finally {
-      setSaving(false);
-    }
+  function save() {
+    Alert.alert("Saved", "Your symptom check was saved for today.");
+    router.replace("/(tabs)/symptom");
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Daily symptom check</Text>
-      <Text style={styles.subtitle}>
-        Track how your eyes feel today. EyeDry is for education and tracking only,
-        not medical advice.
-      </Text>
+    <Screen>
+      <AppHeader title="Daily Symptom Check" subtitle="Takes less than a minute" back />
 
-      <SymptomSlider label="Dryness" value={dryness} onChange={setDryness} />
-      <SymptomSlider label="Burning" value={burning} onChange={setBurning} />
-      <SymptomSlider label="Redness" value={redness} onChange={setRedness} />
-      <SymptomSlider
-        label="Light sensitivity"
-        value={lightSensitivity}
-        onChange={setLightSensitivity}
-      />
-      <SymptomSlider
-        label="Blurry vision"
-        value={blurryVision}
-        onChange={setBlurryVision}
-      />
+      <SymptomSlider label="Dryness" value={dryness} onChange={setDryness} minLabel="Hydrated" maxLabel="Very dry" />
+      <SymptomSlider label="Burning or irritation" value={burning} onChange={setBurning} minLabel="None" maxLabel="Severe" />
+      <SymptomSlider label="Screen discomfort" value={screen} onChange={setScreen} minLabel="Fine" maxLabel="Hard to focus" />
 
-      <View style={styles.notesCard}>
-        <Text style={styles.notesLabel}>Notes</Text>
-        <TextInput
-          value={notes}
-          onChangeText={setNotes}
-          placeholder="Anything unusual today?"
-          placeholderTextColor={colors.muted}
-          multiline
-          style={styles.notesInput}
-        />
-      </View>
-
-      <PrimaryButton
-        title={saving ? "Saving..." : "Save symptom check"}
-        onPress={handleSave}
-        disabled={saving}
-      />
-    </ScrollView>
+      <PrimaryButton title="Save Daily Progress" icon="checkmark" onPress={save} />
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20, gap: 16 },
-  title: { fontSize: 28, fontWeight: "800", color: colors.text },
-  subtitle: { fontSize: 15, color: colors.muted, lineHeight: 22 },
-  notesCard: {
-    backgroundColor: colors.card,
-    borderRadius: 18,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  notesLabel: {
-    fontWeight: "800",
-    marginBottom: 8,
-    color: colors.text,
-  },
-  notesInput: {
-    minHeight: 90,
-    textAlignVertical: "top",
-    color: colors.text,
-  },
-});

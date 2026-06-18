@@ -1,252 +1,136 @@
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import Screen from "@/components/layout/Screen";
-import Header from "@/components/layout/Header";
-import Card from "@/components/cards/Card";
-import PrimaryButton from "@/components/buttons/PrimaryButton";
-import SecondaryButton from "@/components/buttons/SecondaryButton";
-import { theme } from "@/constants/theme";
-import { supabase } from "@/lib/supabase";
+import { router } from "expo-router";
+import React from "react";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import Card from "../../components/cards/Card";
+import AppHeader from "../../components/layout/AppHeader";
+import Screen from "../../components/layout/Screen";
+import { theme } from "../../constants/theme";
+import { supabase } from "../../lib/supabase";
 
-export default function SettingsScreen() {
-  async function handleSignOut() {
+export default function SettingsTab() {
+  async function logout() {
     const { error } = await supabase.auth.signOut();
-
     if (error) {
-      Alert.alert("Could not sign out", error.message);
+      Alert.alert("Logout failed", error.message);
       return;
     }
-
-    router.replace("/auth/login");
+    router.replace("/auth/login" as never);
   }
 
   return (
     <Screen>
-      <Header
-        eyebrow="Settings"
-        title="EyeDry settings"
-        subtitle="Manage premium, reports, safety info, and your account."
-      />
+      <AppHeader title="Profile" subtitle="Settings and safety" />
 
-      <View style={styles.hero}>
-        <View style={styles.heroIcon}>
-          <Ionicons name="settings-outline" size={32} color="#fff" />
+      <Card style={styles.profile}>
+        <View style={styles.avatar}>
+          <Ionicons name="water" size={30} color={theme.colors.primary} />
         </View>
-
-        <View style={{ flex: 1 }}>
-          <Text style={styles.heroTitle}>Simple care tracking</Text>
-          <Text style={styles.heroText}>
-            EyeDry keeps your routine clear without trying to diagnose or prescribe.
-          </Text>
-        </View>
-      </View>
-
-      <Text style={styles.sectionTitle}>Care tools</Text>
-
-      <SettingsRow
-        icon="document-text-outline"
-        title="Doctor report"
-        subtitle="View your recent treatment and symptom summary"
-        onPress={() => router.push("/reports/doctor-report")}
-      />
-
-      <SettingsRow
-        icon="shield-checkmark-outline"
-        title="Medical disclaimer"
-        subtitle="Review EyeDry safety and tracking-only language"
-        onPress={() => router.push("/onboarding/disclaimer")}
-      />
-
-      <Text style={styles.sectionTitle}>Premium</Text>
-
-      <Card style={styles.premiumCard}>
-        <View style={styles.premiumIcon}>
-          <Ionicons name="sparkles-outline" size={24} color={theme.colors.primary} />
-        </View>
-
-        <View style={{ flex: 1 }}>
-          <Text style={styles.premiumTitle}>EyeDry Premium</Text>
-          <Text style={styles.premiumText}>
-            Longer history, reports, guided sessions, and no ads.
-          </Text>
-        </View>
-
-        <PrimaryButton title="View" onPress={() => router.push("/premium/paywall")} />
+        <Text style={styles.name}>Eye Dry</Text>
+        <Text style={styles.muted}>Education and tracking only</Text>
       </Card>
 
-      <Text style={styles.sectionTitle}>App shortcuts</Text>
+      <Text style={styles.section}>Support</Text>
+      <SettingRow icon="chatbubble-ellipses-outline" title="Messages" onPress={() => router.push("/support/messages" as never)} />
+      <SettingRow icon="mail-outline" title="Contact Support" onPress={() => router.push("/support/contact" as never)} />
+      <SettingRow icon="sparkles-outline" title="Send Feedback" onPress={() => router.push("/support/feedback" as never)} />
 
-      <SettingsRow
-        icon="water-outline"
-        title="Treatments"
-        subtitle="Manage drops, gel, compresses, wipes, and masks"
-        onPress={() => router.push("/(tabs)/treatments")}
-      />
+      <Text style={styles.section}>Legal</Text>
+      <SettingRow icon="document-text-outline" title="Medical Disclaimer" onPress={() => router.push("/legal/disclaimer" as never)} />
+      <SettingRow icon="shield-checkmark-outline" title="Privacy Policy" onPress={() => router.push("/legal/privacy" as never)} />
+      <SettingRow icon="reader-outline" title="Terms of Use" onPress={() => router.push("/legal/terms" as never)} />
 
-      <SettingsRow
-        icon="stats-chart-outline"
-        title="Progress"
-        subtitle="See your 7 day tracking picture"
-        onPress={() => router.push("/(tabs)/progress")}
-      />
-
-      <SettingsRow
-        icon="book-outline"
-        title="Education"
-        subtitle="Read short dry eye learning cards"
-        onPress={() => router.push("/(tabs)/education")}
-      />
-
-      <View style={styles.warningBox}>
-        <Ionicons name="medical-outline" size={20} color={theme.colors.danger} />
-        <Text style={styles.warningText}>
-          EyeDry does not provide medical advice, diagnosis, or treatment. Talk to your
-          eye doctor or optometrist about symptoms or treatment changes.
-        </Text>
-      </View>
-
-      <SecondaryButton title="Sign Out" onPress={handleSignOut} />
+      <Text style={styles.section}>Account</Text>
+      <SettingRow icon="card-outline" title="Premium" onPress={() => router.push("/premium/paywall" as never)} />
+      <SettingRow icon="trash-outline" title="Delete Account" danger onPress={() => router.push("/account/delete" as never)} />
+      <SettingRow icon="log-out-outline" title="Log Out" danger onPress={logout} />
     </Screen>
   );
 }
 
-function SettingsRow({
+function SettingRow({
   icon,
   title,
-  subtitle,
   onPress,
+  danger = false,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
-  subtitle: string;
   onPress: () => void;
+  danger?: boolean;
 }) {
   return (
     <Pressable style={styles.row} onPress={onPress}>
-      <View style={styles.rowIcon}>
-        <Ionicons name={icon} size={22} color={theme.colors.primary} />
+      <View style={styles.rowLeft}>
+        <View style={[styles.rowIcon, danger && styles.rowIconDanger]}>
+          <Ionicons name={icon} size={19} color={danger ? theme.colors.danger : theme.colors.primary} />
+        </View>
+        <Text style={[styles.rowText, danger && { color: theme.colors.danger }]}>{title}</Text>
       </View>
-
-      <View style={{ flex: 1 }}>
-        <Text style={styles.rowTitle}>{title}</Text>
-        <Text style={styles.rowSubtitle}>{subtitle}</Text>
-      </View>
-
-      <Ionicons name="chevron-forward" size={21} color={theme.colors.muted} />
+      <Ionicons name="chevron-forward" size={18} color={theme.colors.muted} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    backgroundColor: theme.colors.primary,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.lg,
-    flexDirection: "row",
+  profile: {
     alignItems: "center",
-    gap: 14,
-    ...theme.shadow,
+    marginBottom: 18,
   },
-  heroIcon: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: "rgba(255,255,255,0.18)",
+  avatar: {
+    width: 70,
+    height: 70,
+    borderRadius: 24,
+    backgroundColor: theme.colors.surfaceBlue,
     alignItems: "center",
     justifyContent: "center",
+    marginBottom: 10,
   },
-  heroTitle: {
-    color: "#fff",
-    fontSize: 22,
-    fontWeight: "900",
+  name: {
+    ...theme.typography.heading,
   },
-  heroText: {
-    color: "#eaf4ff",
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: "700",
+  muted: {
+    ...theme.typography.small,
     marginTop: 3,
+    textAlign: "center",
   },
-  sectionTitle: {
-    color: theme.colors.text,
-    fontSize: 19,
-    fontWeight: "900",
-    marginTop: theme.spacing.sm,
-    marginBottom: theme.spacing.sm,
+  section: {
+    ...theme.typography.tiny,
+    color: theme.colors.primary,
+    marginTop: 12,
+    marginBottom: 8,
   },
   row: {
+    minHeight: 58,
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.border,
+    paddingHorizontal: 14,
+    marginBottom: 9,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    ...theme.shadow,
+    justifyContent: "space-between",
+  },
+  rowLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
   },
   rowIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: theme.colors.primarySoft,
+    width: 36,
+    height: 36,
+    borderRadius: 13,
+    backgroundColor: theme.colors.surfaceBlue,
     alignItems: "center",
     justifyContent: "center",
   },
-  rowTitle: {
-    color: theme.colors.text,
-    fontSize: 16,
-    fontWeight: "900",
-  },
-  rowSubtitle: {
-    color: theme.colors.textSoft,
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: "700",
-    marginTop: 2,
-  },
-  premiumCard: {
-    marginBottom: theme.spacing.md,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  premiumIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: theme.colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  premiumTitle: {
-    color: theme.colors.text,
-    fontSize: 16,
-    fontWeight: "900",
-  },
-  premiumText: {
-    color: theme.colors.textSoft,
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: "700",
-    marginTop: 2,
-  },
-  warningBox: {
+  rowIconDanger: {
     backgroundColor: theme.colors.dangerSoft,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
-    marginVertical: theme.spacing.lg,
-    flexDirection: "row",
-    gap: 10,
   },
-  warningText: {
-    flex: 1,
-    color: theme.colors.danger,
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: "700",
+  rowText: {
+    color: theme.colors.text,
+    fontWeight: "800",
+    fontSize: 15,
   },
 });

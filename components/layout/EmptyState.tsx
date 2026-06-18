@@ -1,70 +1,70 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import PrimaryButton from "@/components/buttons/PrimaryButton";
-import { theme } from "@/constants/theme";
+import { theme } from "../../constants/theme";
+import PrimaryButton from "../buttons/PrimaryButton";
 
-type Props = {
+type EmptyStateProps = {
   icon?: keyof typeof Ionicons.glyphMap;
   title: string;
-  subtitle: string;
+  message?: string;
   buttonTitle?: string;
   onPress?: () => void;
 };
 
-export default function EmptyState({
+export function EmptyState({
   icon = "water-outline",
   title,
-  subtitle,
+  message,
   buttonTitle,
   onPress,
-}: Props) {
+}: EmptyStateProps) {
   return (
-    <View style={styles.card}>
-      <View style={styles.iconCircle}>
+    <View style={styles.wrap}>
+      <View style={styles.iconWrap}>
         <Ionicons name={icon} size={30} color={theme.colors.primary} />
       </View>
-
       <Text style={styles.title}>{title}</Text>
-      <Text style={styles.subtitle}>{subtitle}</Text>
-
-      {buttonTitle && onPress ? (
-        <PrimaryButton title={buttonTitle} onPress={onPress} />
-      ) : null}
+      {!!message && <Text style={styles.message}>{message}</Text>}
+      {!!buttonTitle && !!onPress && (
+        <PrimaryButton title={buttonTitle} onPress={onPress} style={styles.button} />
+      )}
     </View>
   );
 }
 
+export default EmptyState;
+
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    alignItems: "center",
-    gap: 10,
-    ...theme.shadow,
-  },
-  iconCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: theme.colors.primarySoft,
+  wrap: {
     alignItems: "center",
     justifyContent: "center",
+    padding: 24,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.xl,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  iconWrap: {
+    width: 58,
+    height: 58,
+    borderRadius: 20,
+    backgroundColor: theme.colors.surfaceBlue,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
   },
   title: {
-    color: theme.colors.text,
-    fontSize: 21,
-    fontWeight: "900",
+    ...theme.typography.subheading,
     textAlign: "center",
   },
-  subtitle: {
-    color: theme.colors.textSoft,
-    fontSize: 15,
-    lineHeight: 22,
+  message: {
+    ...theme.typography.small,
     textAlign: "center",
-    marginBottom: 8,
+    marginTop: 6,
+  },
+  button: {
+    marginTop: 16,
+    alignSelf: "stretch",
   },
 });

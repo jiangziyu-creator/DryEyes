@@ -1,57 +1,123 @@
-import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { theme } from '@/constants/theme';
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import React from "react";
+import { Pressable, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { theme } from "../../constants/theme";
 
-type Props = {
+type AppHeaderProps = {
   title?: string;
-  onAvatarPress?: () => void;
+  subtitle?: string;
+  back?: boolean;
+  showBack?: boolean;
+  showLogo?: boolean;
+  rightIcon?: keyof typeof Ionicons.glyphMap;
+  onRightPress?: () => void;
+  onBackPress?: () => void;
+  style?: ViewStyle;
 };
 
-export default function AppHeader({ title = 'EyeDry', onAvatarPress }: Props) {
-    return (
-      <SafeAreaView edges={['top']} style={styles.safe}>
-        <View style={styles.wrap}>
-          <View>
-            <Text style={styles.brand}>EyeDry</Text>
-            <Text style={styles.tag}>Personal dry eye tracker</Text>
-          </View>
+export default function AppHeader({
+  title = "Eye Dry",
+  subtitle,
+  back = false,
+  showBack,
+  showLogo = true,
+  rightIcon,
+  onRightPress,
+  onBackPress,
+  style,
+}: AppHeaderProps) {
+  const shouldShowBack = showBack ?? back;
 
-          <Pressable onPress={onAvatarPress} style={styles.avatar}>
-            <Ionicons name="person-circle" size={36} color={theme.colors.primary} />
+  return (
+    <View style={[styles.header, style]}>
+      <View style={styles.left}>
+        {shouldShowBack ? (
+          <Pressable
+            style={styles.iconButton}
+            onPress={onBackPress ?? (() => router.back())}
+          >
+            <Ionicons name="chevron-back" size={21} color={theme.colors.primary} />
           </Pressable>
+        ) : showLogo ? (
+          <View style={styles.logoButton}>
+            <Ionicons name="water" size={18} color={theme.colors.primary} />
+          </View>
+        ) : null}
+
+        <View style={styles.titleWrap}>
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
+          </Text>
+          {!!subtitle && (
+            <Text style={styles.subtitle} numberOfLines={1}>
+              {subtitle}
+            </Text>
+          )}
         </View>
-      </SafeAreaView>
-    );
+      </View>
+
+      {!!rightIcon && (
+        <Pressable style={styles.iconButton} onPress={onRightPress}>
+          <Ionicons name={rightIcon} size={19} color={theme.colors.primary} />
+        </Pressable>
+      )}
+    </View>
+  );
 }
 
+export { AppHeader };
+
 const styles = StyleSheet.create({
-    safe: {
-      backgroundColor: theme.colors.background,
-    },
-    wrap: {
-      paddingHorizontal: theme.spacing.lg,
-      paddingVertical: theme.spacing.sm,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.colors.border,
-      backgroundColor: theme.colors.background,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      minHeight: 56,
-    },
-  brand: {
-    color: theme.colors.text,
-    fontSize: 16,
-    fontWeight: '900',
+  header: {
+    minHeight: 50,
+    paddingTop: 2,
+    paddingBottom: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
-  tag: {
-    color: theme.colors.textSoft,
+  left: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingRight: 10,
+  },
+  logoButton: {
+    width: 35,
+    height: 35,
+    borderRadius: 13,
+    backgroundColor: theme.colors.surfaceBlue,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconButton: {
+    width: 35,
+    height: 35,
+    borderRadius: 13,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  titleWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  title: {
+    color: theme.colors.primary,
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: "900",
+  },
+  subtitle: {
+    color: theme.colors.muted,
     fontSize: 12,
-    marginTop: 2,
-  },
-  avatar: {
-    padding: theme.spacing.xs,
+    lineHeight: 16,
+    fontWeight: "700",
   },
 });
