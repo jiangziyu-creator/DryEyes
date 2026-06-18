@@ -1,0 +1,1 @@
+export type PremiumState = { isPremium:boolean; plan:'free'|'monthly'|'yearly'; };

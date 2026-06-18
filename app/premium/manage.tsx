@@ -1,0 +1,1 @@
+import Screen from '@/components/layout/Screen'; import Header from '@/components/layout/Header'; export default function Manage(){return <Screen><Header title="Manage premium" subtitle="Connect RevenueCat later."/></Screen>}

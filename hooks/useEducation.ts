@@ -1,0 +1,1 @@
+import { getEducation } from '@/services/educationService'; export function useEducation(){return {lessons:getEducation()}}

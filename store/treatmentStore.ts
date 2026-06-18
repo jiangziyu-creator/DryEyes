@@ -1,0 +1,1 @@
+export { useEyeDryStore as useTreatmentStore } from './useEyeDryStore';

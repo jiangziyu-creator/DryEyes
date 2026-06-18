@@ -1,0 +1,1 @@
+import { EDUCATION } from '@/constants/education'; export function getEducation(){return EDUCATION} export function getEducationById(id:string){return EDUCATION.find(e=>e.id===id)}

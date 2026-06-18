@@ -1,0 +1,1 @@
+export type AuthProfile = { id:string; email?:string; accepted_disclaimer:boolean; onboarding_complete:boolean; created_at?:string; };

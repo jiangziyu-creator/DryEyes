@@ -1,0 +1,1 @@
+import * as Haptics from 'expo-haptics'; export const lightImpact=()=>Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(()=>{}); export const successImpact=()=>Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(()=>{});

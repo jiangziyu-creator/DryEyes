@@ -1,0 +1,1 @@
+import { usePremiumStore } from '@/store/premiumStore'; export function usePremium(){return usePremiumStore()}

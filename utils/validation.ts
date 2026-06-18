@@ -1,0 +1,1 @@
+export function requireText(value:string,label:string){ if(!value.trim()) throw new Error(`${label} is required.`); return value.trim(); } export function validEmail(email:string){return /.+@.+\..+/.test(email)}

@@ -1,5 +1,1 @@
-import { Stack } from "expo-router";
-
-export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
-}
+import { Stack } from 'expo-router'; import { StatusBar } from 'expo-status-bar'; import 'react-native-reanimated'; import 'react-native-gesture-handler'; export default function RootLayout(){return <><Stack screenOptions={{headerShown:false}}/><StatusBar style="dark"/></>}

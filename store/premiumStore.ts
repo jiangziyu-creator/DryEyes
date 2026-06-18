@@ -1,0 +1,1 @@
+import { create } from 'zustand'; export const usePremiumStore=create<{isPremium:boolean; setPremium:(v:boolean)=>void}>(set=>({isPremium:false,setPremium:isPremium=>set({isPremium})}));

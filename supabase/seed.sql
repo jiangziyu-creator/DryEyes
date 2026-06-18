@@ -1,0 +1,1 @@
+-- Education/product data is bundled in constants for MVP. No seed required.

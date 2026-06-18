@@ -1,0 +1,1 @@
+import Screen from '@/components/layout/Screen'; import Header from '@/components/layout/Header'; import SymptomChart from '@/components/progress/SymptomChart'; import { useSymptoms } from '@/hooks/useSymptoms'; export default function History(){const {symptoms}=useSymptoms(); return <Screen><Header title="Symptom history"/><SymptomChart data={symptoms}/></Screen>}

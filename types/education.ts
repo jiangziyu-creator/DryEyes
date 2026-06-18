@@ -1,0 +1,1 @@
+export type EducationProgress = { id:string; user_id:string; education_id:string; completed_at:string; };

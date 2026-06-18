@@ -1,0 +1,1 @@
+export const routes = { home:'/(tabs)/home', login:'/auth/login', signup:'/auth/signup', onboarding:'/onboarding/welcome', addTreatment:'/treatments/add', symptomSurvey:'/symptoms/survey' } as const;

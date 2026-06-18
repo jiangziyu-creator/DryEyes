@@ -1,0 +1,1 @@
+import { create } from 'zustand'; export const useAuthStore=create<{acceptedDisclaimer:boolean; setAccepted:(v:boolean)=>void}>(set=>({acceptedDisclaimer:false,setAccepted:acceptedDisclaimer=>set({acceptedDisclaimer})}));

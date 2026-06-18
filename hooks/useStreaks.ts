@@ -1,0 +1,1 @@
+import { currentStreak } from '@/utils/streaks'; import { useTreatmentLogs } from './useTreatmentLogs'; export function useStreaks(){const {logs}=useTreatmentLogs(); return {streak:currentStreak(logs)}}

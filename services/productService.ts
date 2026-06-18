@@ -1,0 +1,1 @@
+import { PRODUCTS } from '@/constants/products'; export function getProducts(){return PRODUCTS}

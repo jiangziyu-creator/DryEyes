@@ -1,0 +1,1 @@
+export type Treatment = { id:string; user_id:string; name:string; type:string; frequency:string; times:string[]; reminder_enabled:boolean; reorder_url?:string|null; supply_count?:number|null; created_at?:string; updated_at?:string; };

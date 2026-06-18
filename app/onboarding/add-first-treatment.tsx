@@ -1,0 +1,1 @@
+import { Redirect } from 'expo-router'; export default function AddFirst(){return <Redirect href="/treatments/add"/>}

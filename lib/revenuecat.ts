@@ -1,0 +1,1 @@
+export async function configureRevenueCat(){ return null; } export async function getPremiumStatus(){ return { isPremium:false, plan:'free' as const }; }

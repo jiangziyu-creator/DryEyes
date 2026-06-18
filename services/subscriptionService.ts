@@ -1,0 +1,1 @@
+export async function getSubscription(){return {isPremium:false,plan:'free' as const}}

@@ -1,0 +1,1 @@
+-- Policies are included in schema.sql so a fresh restart only needs one SQL run.
