@@ -11,15 +11,22 @@ import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import Screen from "@/components/layout/Screen";
 import Header from "@/components/layout/Header";
+import BadgeCard from "@/components/cards/BadgeCard";
 import Card from "@/components/cards/Card";
 import EmptyState from "@/components/layout/EmptyState";
 import PrimaryButton from "@/components/buttons/PrimaryButton";
 import ComplianceBar from "@/components/progress/ComplianceBar";
 import { theme } from "@/constants/theme";
+import { BADGES } from "@/constants/badges";
 import { supabase } from "@/lib/supabase";
-import { fetchTreatments, Treatment } from "@/services/treatmentService";
-import { fetchLogs, logTreatment, TreatmentLog } from "@/services/logService";
+import { fetchDashboardAnalytics } from "@/services/analyticsService";
+import { logTreatment } from "@/services/logService";
+import { Treatment } from "@/types/treatment";
+import { TreatmentLog } from "@/types/log";
+import { useSymptomStore } from "@/store/symptomStore";
+import { useTreatmentStore } from "@/store/treatmentStore";
 import { successImpact } from "@/lib/haptics";
+import { percent } from "@/utils/formatters";
 import { todayISO } from "@/utils/dates";
 
 function getTreatmentEmoji(type?: string | null) {
@@ -47,11 +54,15 @@ function getScheduledCount(treatments: Treatment[]) {
 }
 
 export default function HomeScreen() {
+  const treatmentStore = useTreatmentStore();
+  const symptomStore = useSymptomStore();
   const [userId, setUserId] = useState<string | null>(null);
-  const [treatments, setTreatments] = useState<Treatment[]>([]);
-  const [logs, setLogs] = useState<TreatmentLog[]>([]);
+  const [treatments, setTreatments] = useState<Treatment[]>(treatmentStore.treatments);
+  const [logs, setLogs] = useState<TreatmentLog[]>(treatmentStore.logs);
   const [loading, setLoading] = useState(true);
   const [loggingId, setLoggingId] = useState<string | null>(null);
+  const [completeToday, setCompleteToday] = useState(0);
+  const [remainingToday, setRemainingToday] = useState(0);
 
   async function loadHome() {
     const { data } = await supabase.auth.getUser();
@@ -64,13 +75,15 @@ export default function HomeScreen() {
     setUserId(data.user.id);
 
     try {
-      const [treatmentResult, logResult] = await Promise.all([
-        fetchTreatments(data.user.id),
-        fetchLogs(data.user.id, 7),
-      ]);
+      const dashboard = await fetchDashboardAnalytics(data.user.id);
 
-      setTreatments(treatmentResult);
-      setLogs(logResult);
+      setTreatments(dashboard.treatments);
+      setLogs(dashboard.logs);
+      setCompleteToday(dashboard.completeToday);
+      setRemainingToday(dashboard.remainingToday);
+      treatmentStore.setTreatments(dashboard.treatments);
+      treatmentStore.setLogs(dashboard.logs);
+      symptomStore.setSymptoms(dashboard.symptoms);
     } catch (error: any) {
       Alert.alert("Could not load home", error.message || "Please try again.");
     } finally {
@@ -107,6 +120,28 @@ export default function HomeScreen() {
     return logs.filter((log) => log.log_date === todayISO());
   }, [logs]);
 
+  const getConsecutiveStreak = (dates: string[]) => {
+    const sorted = Array.from(new Set(dates)).sort();
+    let best = 0;
+    let streak = 0;
+
+    for (let i = 0; i < sorted.length; i += 1) {
+      if (i === 0) {
+        streak = 1;
+      } else {
+        const current = new Date(sorted[i]).getTime();
+        const previous = new Date(sorted[i - 1]).getTime();
+        const difference = current - previous;
+
+        streak = difference === 24 * 60 * 60 * 1000 ? streak + 1 : 1;
+      }
+
+      best = Math.max(best, streak);
+    }
+
+    return best;
+  };
+
   const scheduledCount = getScheduledCount(treatments);
   const completedCount = todayLogs.length;
   const compliance =
@@ -115,6 +150,7 @@ export default function HomeScreen() {
       : Math.min(100, Math.round((completedCount / scheduledCount) * 100));
 
   const nextTreatments = treatments.slice(0, 4);
+  const milestoneBadges = BADGES.slice(0, 4);
 
   if (loading) {
     return (
@@ -136,10 +172,11 @@ export default function HomeScreen() {
       />
 
       <View style={styles.heroCard}>
+        <View style={styles.heroDecor} />
         <View style={styles.heroTop}>
           <View>
             <Text style={styles.heroLabel}>Today&apos;s progress</Text>
-            <Text style={styles.heroPercent}>{compliance}%</Text>
+            <Text style={styles.heroPercent}>{percent(compliance)}</Text>
           </View>
 
           <View style={styles.heroIcon}>
@@ -152,6 +189,11 @@ export default function HomeScreen() {
         <Text style={styles.heroText}>
           {completedCount} of {scheduledCount} scheduled treatments logged today.
         </Text>
+
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryText}>Completed: {completeToday}</Text>
+          <Text style={styles.summaryText}>Remaining: {remainingToday}</Text>
+        </View>
       </View>
 
       <View style={styles.quickRow}>
@@ -235,11 +277,22 @@ export default function HomeScreen() {
           );
         })
       )}
-
       <PrimaryButton
         title="Add Treatment"
         onPress={() => router.push("/treatments/add")}
+        style={styles.addButton}
       />
+
+      <View style={styles.milestoneSection}>
+        <Text style={styles.milestoneTitle}>Milestones</Text>
+        <View style={styles.milestoneGrid}>
+          {milestoneBadges.map((badge) => (
+            <View key={badge.id} style={styles.milestoneItem}>
+              <BadgeCard title={badge.title} description={badge.description} />
+            </View>
+          ))}
+        </View>
+      </View>
 
       <View style={styles.disclaimerCard}>
         <Ionicons
@@ -271,9 +324,10 @@ const styles = StyleSheet.create({
   heroCard: {
     backgroundColor: theme.colors.primary,
     borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
     ...theme.shadow,
+    position: 'relative',
   },
   heroTop: {
     flexDirection: "row",
@@ -300,6 +354,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  heroDecor: {
+    position: 'absolute',
+    right: -24,
+    top: -24,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: 'rgba(255,255,255,0.06)'
+  },
   heroText: {
     color: "#eaf4ff",
     fontSize: 14,
@@ -308,9 +371,9 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.md,
   },
   quickRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: theme.spacing.lg,
+    flexDirection: 'row',
+    gap: theme.spacing.md,
+    marginBottom: theme.spacing.md,
   },
   quickCard: {
     flex: 1,
@@ -320,6 +383,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadow,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 110,
   },
   quickTitle: {
     color: theme.colors.text,
@@ -402,6 +468,35 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "900",
   },
+  summaryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: theme.spacing.md,
+  },
+  summaryText: {
+    color: "rgba(255,255,255,0.87)",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  milestoneSection: {
+    marginBottom: theme.spacing.lg,
+    paddingBottom: theme.spacing.sm,
+  },
+  milestoneTitle: {
+    color: theme.colors.text,
+    fontSize: 16,
+    fontWeight: "900",
+    marginBottom: theme.spacing.sm,
+  },
+  milestoneGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: 'space-between',
+  },
+  milestoneItem: {
+    width: '48%',
+    marginBottom: theme.spacing.sm,
+  },
   disclaimerCard: {
     backgroundColor: theme.colors.primarySoft,
     borderRadius: theme.radius.lg,
@@ -416,5 +511,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
     fontWeight: "700",
+  },
+  addButton: {
+    marginTop: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    width: '100%',
   },
 });

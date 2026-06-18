@@ -1,11 +1,59 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import PrimaryButton from "@/components/buttons/PrimaryButton";
 import SecondaryButton from "@/components/buttons/SecondaryButton";
 import { colors } from "@/constants/colors";
+import { usePremium } from "@/hooks/usePremium";
+import { getSubscription } from "@/services/subscriptionService";
+import { configureRevenueCat, getPremiumStatus } from "@/lib/revenuecat";
 
 export default function PaywallScreen() {
+  const [loading, setLoading] = useState(true);
+  const [subscription, setSubscription] = useState<{ isPremium: boolean; plan: string } | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string>('Checking premium status...');
+  const premium = usePremium();
+
+  useEffect(() => {
+    async function loadSubscription() {
+      try {
+        const subscriptionData = await getSubscription();
+        setSubscription(subscriptionData);
+
+        const premiumStatus = await getPremiumStatus();
+        setStatusMessage(
+          premiumStatus.isPremium
+            ? `You are already on ${premiumStatus.plan}`
+            : 'You are currently on the free plan.'
+        );
+      } catch {
+        setStatusMessage('Could not determine premium status.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadSubscription();
+  }, []);
+
+  async function handlePurchase() {
+    setLoading(true);
+    try {
+      await configureRevenueCat();
+      const premiumStatus = await getPremiumStatus();
+      premium.setPremium(premiumStatus.isPremium);
+      setStatusMessage(
+        premiumStatus.isPremium
+          ? `Premium enabled on ${premiumStatus.plan}`
+          : 'Unable to activate premium at this time.'
+      );
+    } catch {
+      setStatusMessage('Purchase failed. Please try again later.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.title}>EyeDry Premium</Text>
@@ -34,7 +82,8 @@ export default function PaywallScreen() {
         <Text style={styles.price}>$16/year</Text>
       </View>
 
-      <PrimaryButton title="Start Premium" onPress={() => {}} />
+      <Text style={styles.status}>{statusMessage}</Text>
+      <PrimaryButton title={loading ? 'Loading...' : 'Start Premium'} onPress={handlePurchase} disabled={loading} />
       <SecondaryButton title="Not now" onPress={() => router.back()} />
 
       <Text style={styles.disclaimer}>
@@ -73,5 +122,11 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 12,
     lineHeight: 18,
+  },
+  status: {
+    color: colors.text,
+    fontSize: 14,
+    marginBottom: 16,
+    fontWeight: "700",
   },
 });

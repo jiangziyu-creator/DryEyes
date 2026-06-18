@@ -7,6 +7,7 @@ import PrimaryButton from "@/components/buttons/PrimaryButton";
 import SecondaryButton from "@/components/buttons/SecondaryButton";
 import { theme } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
+import { requireText, validEmail } from "@/utils/validation";
 
 export default function SignupScreen() {
   const [email, setEmail] = useState("");
@@ -14,10 +15,18 @@ export default function SignupScreen() {
   const [loading, setLoading] = useState(false);
 
   async function handleSignup() {
-    const cleanEmail = email.trim().toLowerCase();
+    let cleanEmail: string;
 
-    if (!cleanEmail || !password) {
-      Alert.alert("Missing info", "Enter an email and password.");
+    try {
+      cleanEmail = requireText(email, "Email").toLowerCase();
+      requireText(password, "Password");
+    } catch (error: any) {
+      Alert.alert("Missing info", error.message);
+      return;
+    }
+
+    if (!validEmail(cleanEmail)) {
+      Alert.alert("Invalid email", "Enter a valid email address.");
       return;
     }
 

@@ -11,8 +11,8 @@ import { supabase } from "@/lib/supabase";
 import {
   deleteTreatment,
   fetchTreatmentById,
-  Treatment,
 } from "@/services/treatmentService";
+import type { Treatment } from "@/types/treatment";
 import { fetchLogs, logTreatment } from "@/services/logService";
 import { successImpact } from "@/lib/haptics";
 import {

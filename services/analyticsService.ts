@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
-import { fetchTreatments, Treatment } from "@/services/treatmentService";
+import { fetchTreatments } from "@/services/treatmentService";
+import type { Treatment } from "@/types/treatment";
 import { fetchLogs } from "@/services/logService";
 import { fetchSymptomLogs } from "@/services/symptomService";
 import {

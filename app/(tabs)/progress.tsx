@@ -3,13 +3,14 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "rea
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import Screen from "@/components/layout/Screen";
-import Header from "@/components/layout/Header";
+import DoctorHeader from "@/components/layout/DoctorHeader";
 import Card from "@/components/cards/Card";
 import ComplianceBar from "@/components/progress/ComplianceBar";
 import EmptyState from "@/components/layout/EmptyState";
 import { theme } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
-import { fetchLogs, TreatmentLog } from "@/services/logService";
+import { fetchLogs } from "@/services/logService";
+import type { TreatmentLog } from "@/types/log";
 import { fetchSymptomLogs, SymptomLog } from "@/services/symptomService";
 import { getLastNDays, formatShortDate } from "@/utils/dates";
 
@@ -88,10 +89,11 @@ export default function ProgressScreen() {
 
   return (
     <Screen>
-      <Header
-        eyebrow="Progress"
-        title="Your 7 day picture"
+      <DoctorHeader
+        clinic="DryEyes Clinic"
+        patient="Your 7 day picture"
         subtitle="See treatment consistency and symptom tracking together."
+        onShare={() => console.log('share report')}
       />
 
       <View style={styles.hero}>
@@ -132,7 +134,7 @@ export default function ProgressScreen() {
       ) : (
         days.map((day) => {
           const dayLogs = logs.filter((log) => log.log_date === day);
-          const symptom = symptoms.find((item) => item.date === day);
+          const symptom = symptoms.find((item) => item.log_date === day);
           const score = symptomAverage(symptom);
 
           return (
@@ -187,8 +189,8 @@ const styles = StyleSheet.create({
   hero: {
     backgroundColor: theme.colors.primary,
     borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
     flexDirection: "row",
     justifyContent: "space-between",
     ...theme.shadow,
@@ -197,7 +199,7 @@ const styles = StyleSheet.create({
   heroNumber: { color: "#fff", fontSize: 42, lineHeight: 48, fontWeight: "900" },
   heroText: { color: "#eaf4ff", fontSize: 13, fontWeight: "700" },
   heroDivider: { width: 1, backgroundColor: "rgba(255,255,255,0.25)" },
-  quickRow: { flexDirection: "row", gap: 12, marginBottom: theme.spacing.lg },
+  quickRow: { flexDirection: "row", gap: theme.spacing.md, marginBottom: theme.spacing.md },
   metricCard: {
     flex: 1,
     backgroundColor: theme.colors.surface,
@@ -207,8 +209,8 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
     ...theme.shadow,
   },
-  metricValue: { color: theme.colors.primary, fontSize: 26, fontWeight: "900" },
-  metricLabel: { color: theme.colors.textSoft, fontSize: 13, fontWeight: "800" },
+  metricValue: { color: theme.colors.primary, fontSize: theme.typography.heading.fontSize, fontWeight: theme.typography.heading.fontWeight },
+  metricLabel: { color: theme.colors.textSoft, fontSize: theme.typography.label.fontSize, fontWeight: theme.typography.label.fontWeight },
   sectionTitle: {
     color: theme.colors.text,
     fontSize: 20,

@@ -3,6 +3,7 @@ import { Slot, router, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { theme } from "@/constants/theme";
+import AppHeader from '@/components/layout/AppHeader';
 
 const tabs = [
   { href: "/(tabs)/home", label: "Today", icon: "water-outline" },
@@ -19,11 +20,12 @@ export default function TabLayout() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.content}>
+      <AppHeader />
+      <View style={[styles.content, { paddingBottom: Math.max(insets.bottom, 96) }]}>
         <Slot />
       </View>
 
-      <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      <View style={[styles.tabBar, { left: 12, right: 12, bottom: Math.max(insets.bottom, 12) }]}>
         {tabs.map((tab) => {
           const active = pathname.includes(tab.href.replace("/(tabs)", ""));
 
@@ -35,9 +37,11 @@ export default function TabLayout() {
             >
               <Ionicons
                 name={tab.icon as any}
-                size={22}
+                size={active ? 24 : 20}
                 color={active ? theme.colors.primary : theme.colors.muted}
+                style={active ? styles.iconActive : undefined}
               />
+              <View style={[styles.indicator, active && styles.indicatorActive]} />
               <Text style={[styles.tabText, active && styles.tabTextActive]}>
                 {tab.label}
               </Text>
@@ -56,28 +60,55 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    paddingBottom: 96,
   },
   tabBar: {
-    backgroundColor: theme.colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-    paddingTop: 8,
-    paddingHorizontal: 4,
-    flexDirection: "row",
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 72,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    zIndex: 10,
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -6 },
   },
   tabButton: {
     flex: 1,
-    minHeight: 56,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 2,
+    paddingVertical: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  indicator: {
+    width: 0,
+    height: 6,
+    borderRadius: 3,
+    marginTop: 6,
+    marginBottom: 2,
+    backgroundColor: 'transparent',
+  },
+  indicatorActive: {
+    width: 30,
+    height: 4,
+    backgroundColor: theme.colors.primary,
+    borderRadius: 3,
   },
   tabText: {
     color: theme.colors.muted,
-    fontSize: 10,
-    fontWeight: "800",
+    fontSize: 11,
+    fontWeight: '800',
   },
   tabTextActive: {
     color: theme.colors.primary,
+  },
+  iconActive: {
+    marginBottom: 2,
   },
 });

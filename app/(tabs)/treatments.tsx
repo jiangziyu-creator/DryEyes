@@ -15,7 +15,8 @@ import EmptyState from "@/components/layout/EmptyState";
 import TreatmentCard from "@/components/cards/TreatmentCard";
 import { theme } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
-import { fetchTreatments, Treatment } from "@/services/treatmentService";
+import { fetchTreatments } from "@/services/treatmentService";
+import type { Treatment } from "@/types/treatment";
 
 function cleanType(type?: string | null) {
   return type ? type.replace(/_/g, " ") : "Other";

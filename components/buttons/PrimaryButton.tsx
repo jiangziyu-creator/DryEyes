@@ -7,6 +7,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { colors } from "@/constants/colors";
+import { theme } from "@/constants/theme";
 
 type Props = {
   title: string;
@@ -37,12 +38,13 @@ export default function PrimaryButton({
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 50,
-    borderRadius: 14,
+    minHeight: 56,
+    borderRadius: theme.radius.xl,
     backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 18,
+    paddingHorizontal: 20,
+    ...theme.shadow,
   },
   disabled: {
     opacity: 0.5,
@@ -50,6 +52,6 @@ const styles = StyleSheet.create({
   text: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "900",
   },
 });

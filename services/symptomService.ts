@@ -4,7 +4,8 @@ import { todayISO } from "@/utils/dates";
 export type SymptomLog = {
   id?: string;
   user_id: string;
-  date: string;
+  created_at?: string;
+  log_date: string;
   dryness: number;
   burning: number;
   redness: number;
@@ -34,10 +35,10 @@ export async function saveSymptomSurvey(payload: SymptomPayload) {
     .upsert(
       {
         user_id: user.id,
-        date: todayISO(),
+        log_date: todayISO(),
         ...payload,
       },
-      { onConflict: "user_id,date" }
+      { onConflict: "user_id,log_date" }
     )
     .select()
     .single();
@@ -58,8 +59,8 @@ export async function fetchSymptomLogs(
     .from("symptom_logs")
     .select("*")
     .eq("user_id", userId)
-    .gte("date", sinceISO)
-    .order("date", { ascending: true });
+    .gte("log_date", sinceISO)
+    .order("log_date", { ascending: true });
 
   if (error) throw error;
   return (data ?? []) as SymptomLog[];
@@ -76,8 +77,8 @@ export async function getSymptomsSince(date: string): Promise<SymptomLog[]> {
     .from("symptom_logs")
     .select("*")
     .eq("user_id", user.id)
-    .gte("date", date)
-    .order("date", { ascending: true });
+    .gte("log_date", date)
+    .order("log_date", { ascending: true });
 
   if (error) throw error;
   return (data ?? []) as SymptomLog[];

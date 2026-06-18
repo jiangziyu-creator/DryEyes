@@ -1,14 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { todayISO } from "@/utils/dates";
-
-export type TreatmentLog = {
-  id?: string;
-  user_id: string;
-  treatment_id: string;
-  log_date?: string | null;
-  logged_at?: string | null;
-  scheduled_time?: string | null;
-};
+import type { TreatmentLog } from "@/types/log";
 
 export async function logTreatment(
   userIdOrTreatmentId: string,

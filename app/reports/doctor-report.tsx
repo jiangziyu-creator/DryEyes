@@ -9,8 +9,7 @@ import {
 } from "react-native";
 import { getLogsSince } from "@/services/logService";
 import { getSymptomsSince } from "@/services/symptomService";
-import { getTreatments } from "@/services/treatmentService";
-import { daysAgo } from "@/utils/dates";
+import { getTreatments } from "@/services/treatmentService";import { makeDoctorReport } from "@/services/reportService";import { daysAgo } from "@/utils/dates";
 import { colors } from "@/constants/colors";
 
 export default function DoctorReportScreen() {
@@ -50,6 +49,8 @@ export default function DoctorReportScreen() {
       </View>
     );
   }
+
+  const report = makeDoctorReport(treatments, logs, symptoms);
 
   const averageSymptom =
     symptoms.length === 0
@@ -92,6 +93,17 @@ export default function DoctorReportScreen() {
         <Text style={styles.cardTitle}>Treatment logs</Text>
         <Text style={styles.bigNumber}>{logs.length}</Text>
         <Text style={styles.muted}>Total treatments logged in the last 30 days.</Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Analytics summary</Text>
+        <Text style={styles.bigNumber}>{report.compliance}%</Text>
+        <Text style={styles.muted}>Overall compliance calculated from treatments and logs.</Text>
+        {report.latestSymptom ? (
+          <Text style={styles.muted}>
+            Latest symptom entry: {report.latestSymptom.dryness ?? "N/A"}/10 dryness
+          </Text>
+        ) : null}
       </View>
 
       <View style={styles.card}>

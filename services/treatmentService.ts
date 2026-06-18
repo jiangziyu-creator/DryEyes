@@ -1,17 +1,5 @@
 import { supabase } from "@/lib/supabase";
-
-export type Treatment = {
-  id: string;
-  user_id: string;
-  name: string;
-  type?: string | null;
-  frequency?: string | null;
-  custom_times?: string[] | null;
-  times?: string[] | null;
-  notes?: string | null;
-  created_at?: string | null;
-  updated_at?: string | null;
-};
+import type { Treatment } from "@/types/treatment";
 
 export async function fetchTreatments(userId: string): Promise<Treatment[]> {
   const { data, error } = await supabase

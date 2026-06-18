@@ -8,7 +8,8 @@ import SecondaryButton from "@/components/buttons/SecondaryButton";
 import { theme } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
 import { fetchLogs } from "@/services/logService";
-import { fetchTreatmentById, Treatment } from "@/services/treatmentService";
+import { fetchTreatmentById } from "@/services/treatmentService";
+import type { Treatment } from "@/types/treatment";
 import {
   buildTreatmentHistory,
   calculateBestStreak,
